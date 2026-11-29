@@ -50,7 +50,12 @@ function Fail([string]$Ru, [string]$En) { throw (New-Object System.ApplicationEx
 
 # ------------------------------------------------------------------ helpers
 
-function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
+function Get-Sha256([string]$Path) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($Path)
+    try { ([System.BitConverter]::ToString($sha.ComputeHash($stream))) -replace '-', '' }
+    finally { $stream.Dispose(); $sha.Dispose() }
+}
 
 function Test-Patched([string]$Path) {
     (Test-Path -LiteralPath $Path -PathType Leaf) -and ((Get-Sha256 $Path) -eq $PatchedSha256)

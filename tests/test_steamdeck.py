@@ -127,3 +127,12 @@ def test_game_not_found_fails(steam):
 @pytest.mark.parametrize("value", ["big", "1280"])
 def test_bad_resolution_is_rejected(steam, value):
     assert run(INSTALL, steam, "--resolution", value).returncode == 1
+
+
+def test_appsettings_crlf_is_kept_when_keys_are_added(steam):
+    ini = steam["appdata"] / "AppSettings.ini"
+    ini.write_bytes(b"[Renderer]\r\nAntiAliasing=1\r\n[Launcher]\r\nLanguage=1\r\n")
+    assert run(INSTALL, steam, "--resolution", "1280x800").returncode == 0
+    raw = ini.read_bytes()
+    assert b"\n" not in raw.replace(b"\r\n", b""), raw
+    assert raw.startswith(b"[Renderer]\r\n") and b"WindowWidth=1280\r\n" in raw and b"[Launcher]\r\nLanguage=1\r\n" in raw

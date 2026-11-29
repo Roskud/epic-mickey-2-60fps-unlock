@@ -223,14 +223,16 @@ find_appsettings_dir() {
     return 1
 }
 
+# set_ini_value FILE KEY VALUE — set KEY in [Renderer] (or anywhere it already is), keeping CRLF/LF.
 set_ini_value() {
-    local file="$1" key="$2" value="$3"
+    local file="$1" key="$2" value="$3" eol=""
+    if LC_ALL=C grep -q $'\r$' "$file"; then eol=$'\r'; fi
     if LC_ALL=C grep -q "^$key=" "$file"; then
         LC_ALL=C sed -i -E "s/^$key=[^\r]*/$key=$value/" "$file"
     elif LC_ALL=C grep -q '^\[Renderer\]' "$file"; then
-        LC_ALL=C sed -i -E "s/^\[Renderer\]\r?$/&\n$key=$value/" "$file"
+        LC_ALL=C sed -i -E "s/^\[Renderer\]\r?$/&\n$key=$value$eol/" "$file"
     else
-        printf '\n[Renderer]\n%s=%s\n' "$key" "$value" >> "$file"
+        printf '%s\n[Renderer]%s\n%s=%s%s\n' "$eol" "$eol" "$key" "$value" "$eol" >> "$file"
     fi
 }
 

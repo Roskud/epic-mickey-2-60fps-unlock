@@ -1,153 +1,212 @@
-# Disney Epic Mickey 2: The Power of Two — 60 FPS & Physics Fix 🎮
-
 <div align="center">
 
-[![Language: English](https://img.shields.io/badge/Language-English-blue.svg)](README.md)
-[![Language: Russian](https://img.shields.io/badge/Язык-Русский-red.svg)](README_RU.md)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20SteamDeck-brightgreen.svg)](#)
-[![Game Version](https://img.shields.io/badge/Steam%20AppID-245300-orange.svg)](https://store.steampowered.com/app/245300/Disney_Epic_Mickey_2_The_Power_of_Two/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<img src="assets/banner.png" alt="Disney Epic Mickey 2 — 60 FPS Fix" width="920"/>
 
-**[English](README.md) | [Русский](README_RU.md)**
+# Disney Epic Mickey 2 — 60 FPS Fix
 
-*A complete, stable, and automated 60 FPS unlocker & physics fix for Disney Epic Mickey 2 on Windows and Steam Deck (SteamOS / Linux).*
+**Disney Epic Mickey 2: The Power of Two в 60 кадрах в секунду, с исправленным броском Освальда**  
+Windows и Steam Deck · Установка в 1 клик · Откат к 30 FPS в 1 клик
+
+[![Русский](https://img.shields.io/badge/Язык-Русский-4da3ff?style=flat-square)](README.md)
+[![English](https://img.shields.io/badge/Language-English-263049?style=flat-square)](README.en.md)
+![Windows | Steam Deck](https://img.shields.io/badge/Windows%20%7C%20Steam%20Deck-x86%20%C2%B7%20Proton-5fdc9a?style=flat-square)
+[![Steam AppID 245300](https://img.shields.io/badge/Steam-245300-1b2838?style=flat-square)](https://store.steampowered.com/app/245300/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Roskud/epic-mickey-2-60fps-unlock/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/Roskud/epic-mickey-2-60fps-unlock/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Roskud/epic-mickey-2-60fps-unlock?style=flat-square&color=7c5cff)](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4f545c?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## ✨ Features
+## Скачать
 
-- ⚡ **True 60 FPS Gameplay**: Unlocks the game engine from its hardcoded 30 FPS cap.
-- 🎯 **Oswald Toss Fix (No Softlocks)**: At 60 FPS, the physics timestep alters jump height. This fix calibrates Mickey's toss height to `7.5`, preventing the game-breaking softlock in Episode 2 where Mickey cannot reach high platforms.
-- 🛡️ **Steam Features 100% Intact**:
-  - Full **Steam Overlay** (`Shift+Tab`) support.
-  - Active **"In-Game" Status** visible to friends.
-  - **Achievements** and **Playtime Tracking** work normally.
-- 🚀 **1-Click Automated Installers**:
-  - **Windows**: `install.bat` (supports native PowerShell, no Python required).
-  - **Linux / Steam Deck**: `install.sh` (auto-detects internal SSD and microSD cards).
-- 🔄 **Safe Backups & 1-Click Restore**: Automatically creates `.bak` files. Revert to 30 FPS anytime using `restore.bat` or `restore.sh`.
+| Архив | Для чего | Что внутри |
+|---|---|---|
+| [**EpicMickey2_60FPS_Windows.zip**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_Windows.zip) | Windows 10 / 11 | `install.bat`, `restore.bat`, `patcher.ps1`, `release/DEM2.exe` |
+| [**EpicMickey2_60FPS_SteamDeck.zip**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip) | Steam Deck, Linux | `install.sh`, `restore.sh`, ярлыки «Установить» и «Удалить», `release/DEM2.exe` |
+| [**EpicMickey2_60FPS_Manual_Files.zip**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_Manual_Files.zip) | Ручная установка | готовые `DEM2.exe` и `ConfigFiles.ini` |
+
+Все версии и контрольные суммы (`SHA256SUMS.txt`) — на [странице релизов](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases).
 
 ---
 
-## 📥 Downloads & Releases
+## Быстрая установка
 
-Choose the package for your platform (clean standalone packages, no unnecessary source code):
+### Windows
 
-| Platform / Purpose | Description | Download Link |
-| :--- | :--- | :--- |
-| 🪟 **Windows (1-Click)** | Auto-installer (`install.bat` + `patcher.ps1` + mod files) | [**Download Windows ZIP (7.7 MB)**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/download/v1.0.0/EpicMickey2_60FPS_Windows.zip) |
-| 🎮 **Steam Deck / Linux** | 1-Click script (`install.sh` for SteamOS + mod files) | [**Download Steam Deck ZIP (7.7 MB)**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/download/v1.0.0/EpicMickey2_60FPS_SteamDeck.zip) |
-| 🖐️ **Manual Files Only** | Only ready `DEM2.exe` & `ConfigFiles.ini` (Drag & drop) | [**Download Manual Files ZIP (7.7 MB)**](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/download/v1.0.0/EpicMickey2_60FPS_Manual_Files.zip) |
+1. Скачайте и **распакуйте целиком** [EpicMickey2_60FPS_Windows.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_Windows.zip).
+2. Запустите **`install.bat`**.
+3. Запускайте игру через Steam как обычно.
 
-*You can also find all official release builds on the [GitHub Releases](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases) page.*
+Установщик сам найдёт игру во всех библиотеках Steam (по реестру и `libraryfolders.vdf`, на любом диске). Если игра стоит в `Program Files`, Windows попросит права администратора. Если игра не нашлась, откроется окно выбора папки.
 
----
+### Steam Deck
 
-## 🚀 Installation Guide
+1. Перейдите в **режим рабочего стола**: кнопка Steam → Питание → Переключиться на рабочий стол.
+2. Скачайте и распакуйте [EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip).
+3. Дважды щёлкните **«Установить (Install)»**. Можно и в Konsole: `./install.sh`.
+4. Вернитесь в игровой режим и играйте.
 
-### 🪟 Windows (1-Click)
+Установщик находит игру и на встроенной памяти, и на карте microSD, и во Flatpak-версии Steam. На Steam Deck он ещё выставляет в игре родное разрешение **1280×800** — без чёрных полос.
 
-1. Download **[EpicMickey2_60FPS_Windows.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/raw/main/downloads/EpicMickey2_60FPS_Windows.zip)**.
-2. Extract the archive.
-3. Double-click **`install.bat`**.
-   - *The script automatically locates your Steam game installation, creates backups, installs the patched 60 FPS binary, and updates the configuration.*
-4. Launch the game normally via **Steam**!
+<img src="assets/install-steamdeck.png" alt="Установка на Steam Deck: игра найдена на microSD" width="920"/>
 
----
-
-### 🎮 Steam Deck (SteamOS / Linux) (1-Click)
-
-1. Switch your Steam Deck to **Desktop Mode** (*Power → Switch to Desktop*).
-2. Download **[EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/raw/main/downloads/EpicMickey2_60FPS_SteamDeck.zip)**.
-3. Extract the archive, right-click **`install.sh`** → **Run in Konsole** (or run `./install.sh` in terminal).
-   - *The script scans internal storage and microSD cards, installs the fix, and sets execute permissions.*
-4. Switch back to **Gaming Mode** and play!
+> [!NOTE]
+> Снимок отрисован из HTML в `docs/mockup` (`node scripts/render_assets.js`). Текст в окне — настоящий вывод `install.sh`.
 
 ---
 
-## 🖐️ Manual Installation
+## Возможности
 
-If you prefer to apply files manually:
-
-1. Open the game directory:
-   - **Windows**: `C:\Program Files (x86)\Steam\steamapps\common\Disney Epic Mickey 2`
-   - **Steam Deck**: `~/.local/share/Steam/steamapps/common/Disney Epic Mickey 2` (or on your SD card)
-2. Back up existing `DEM2.exe` and `ConfigFiles.ini` (e.g. rename them with `.bak` extension).
-3. Copy `release/DEM2.exe` from this repository into the game directory, replacing the original.
-4. Open `ConfigFiles.ini` with any text editor:
-   - Find and edit the following values:
-     ```ini
-     WaitForVSync=false
-     LockedFrameRate=60.0
-     LockedFrameRatePAL=60.0
-     ```
-   - Scroll to the bottom and add the toss physics correction:
-     ```ini
-     [DefaultAbilities_Toss]
-     Height=7.5
-     ```
-5. Save the file and launch the game via Steam.
+- **60 кадров в секунду (FPS)** вместо встроенного ограничения в 30.
+- **Исправлен бросок Освальда.** При 60 FPS Освальд подбрасывает Микки ниже, и во 2-м эпизоде на некоторые уступы не допрыгнуть. Значение `Height=7.5` в `[DefaultAbilities_Toss]` возвращает нужную высоту.
+- **Steam работает как обычно**: оверлей (`Shift+Tab`), статус «В игре», достижения и счётчик часов.
+- **Резервные копии.** Перед изменениями сохраняются `DEM2.exe.bak` и `ConfigFiles.ini.bak`. Повторный запуск установщика их не затирает. Если Steam обновил или восстановил `DEM2.exe`, копия обновится.
+- **Проверка файлов**: контрольная сумма SHA-256 готового `DEM2.exe` сверяется до установки. Изменения в `ConfigFiles.ini` проверяются после записи.
+- **Аккуратная правка конфига**: меняются только нужные строки. Окончания строк файла сохраняются, а уже существующий раздел `[DefaultAbilities_Toss]` исправляется, а не дублируется.
+- **Защита от ошибок**: установщик не трогает файлы, пока игра запущена. При ошибке он выходит с понятным сообщением и кодом ≠ 0.
+- **Русский и английский**: язык сообщений выбирается по языку системы.
 
 ---
 
-## ↩️ Uninstallation / Revert to 30 FPS
+## Удаление (возврат к 30 FPS)
 
-- **Windows**: Run **`restore.bat`**.
-- **Linux / Steam Deck**: Run **`./restore.sh`**.
-- Or restore manually by replacing `DEM2.exe` and `ConfigFiles.ini` with your `.bak` backups.
+- **Windows** — `restore.bat`.
+- **Steam Deck / Linux** — ярлык «Удалить (Restore)» или `./restore.sh`. Удалится и `AppSettings.ini`, если его создал установщик; если файл был до установки, вернётся прежняя версия.
+
+Оригинальные файлы возвращаются из резервных копий. Если копий нет, выберите в Steam: Свойства → Установленные файлы → **Проверить целостность файлов**.
 
 ---
 
-## 🔬 Technical Explanation (Why previous Hex patches failed)
+## Параметры установщиков
 
- многих пользователей при попытке отредактировать `DEM2.exe` возникала ошибка:
-```
-Application load error 3:0000065432
+<details>
+<summary>Steam Deck / Linux — <code>install.sh</code></summary>
+
+| Параметр | Что делает |
+|---|---|
+| `--status` | Показать, что установлено. Ничего не меняет |
+| `--restore` | Вернуть оригинальные файлы (то же, что `restore.sh`) |
+| `--game-dir ПАПКА` | Указать папку игры вручную |
+| `--resolution auto` | По умолчанию: 1280×800 только на Steam Deck |
+| `--resolution 1920x1080` | Задать своё разрешение (на любом устройстве) |
+| `--resolution off` | Не трогать разрешение |
+| `--yes` | Ничего не спрашивать (для скриптов) |
+
+Те же настройки задаются переменными окружения `EM2_GAME_DIR`, `EM2_RESOLUTION`, `EM2_NONINTERACTIVE=1`, `EM2_LANG=ru|en`.
+
+```bash
+./install.sh --game-dir "/run/media/deck/SD/steamapps/common/Disney Epic Mickey 2" --resolution off
 ```
 
-### Why did this happen?
-1. **SteamStub DRM (Variant 3.1 x86)**:
-   The official Steam release of `DEM2.exe` contains a SteamStub protection envelope. When you hex-edit the binary on disk without removing the wrapper, Steam's integrity verification fails and blocks execution.
-2. **The Clean Solution**:
-   Using **Steamless**, the SteamStub DRM envelope was unpacked while keeping full linkage to `steam_api.dll`.
-3. **The 60 FPS Float Patch**:
-   At file offset `0xE3F736`, the engine's hardcoded frame rate limiter was modified:
-   - **Original**: `F0 C1 00 00 F0 41 00 00` (`-30.0f`, `+30.0f`)
-   - **Patched**: `F0 C1 00 00 70 42 00 00` (`-30.0f`, `+60.0f`)
-4. **Oswald Physics Adjustment**:
-   The Gamebryo engine's physics steps are tied to frame delta. At 60 FPS, Oswald's coop toss height is halved relative to velocity ticks, causing Mickey to fall short of reachable ledges in Episode 2. Setting `[DefaultAbilities_Toss] Height=7.5` in `ConfigFiles.ini` restores the original intended jump trajectory.
+</details>
 
----
+<details>
+<summary>Windows — <code>patcher.ps1</code></summary>
 
-## 📁 Repository Structure
+`install.bat` и `restore.bat` передают свои аргументы в `patcher.ps1`:
 
-```
-epic-mickey-2-60fps-unlock/
-├── README.md               # English Documentation
-├── README_RU.md            # Russian Documentation
-├── install.bat             # 1-Click Windows Batch Installer
-├── patcher.ps1             # Native PowerShell Installer (No Python required)
-├── restore.bat             # 1-Click Windows Uninstaller
-├── install.sh              # 1-Click Linux / Steam Deck Bash Installer
-├── restore.sh              # 1-Click Linux / Steam Deck Uninstaller
-├── patcher.py              # Universal Cross-Platform Python Patcher
-├── release/                # Pre-patched binaries ready to drop in
-│   ├── DEM2.exe            # 60 FPS Patched Binary
-│   └── ConfigFiles.ini     # Optimized Config with Oswald Fix
-├── tools/                  # DRM unpacker utilities
-└── LICENSE                 # MIT License
+```bat
+install.bat -Status
+install.bat -GameDir "D:\SteamLibrary\steamapps\common\Disney Epic Mickey 2" -NonInteractive
 ```
 
+| Параметр | Что делает |
+|---|---|
+| `-Status` | Показать, что установлено |
+| `-Restore` | Вернуть оригинальные файлы |
+| `-GameDir ПАПКА` | Указать папку игры вручную |
+| `-NonInteractive` | Ничего не спрашивать |
+| `-Lang ru` / `-Lang en` | Язык сообщений |
+
+</details>
+
+<details>
+<summary>Любая ОС — <code>patcher.py</code> (Python 3.8+)</summary>
+
+```bash
+python3 patcher.py                 # установить (игра ищется автоматически)
+python3 patcher.py --status
+python3 patcher.py --restore
+python3 patcher.py --in-place      # пропатчить свой DEM2.exe, без готового release/DEM2.exe
+```
+
+С `--in-place` защита SteamStub снимается с вашей копии игры через `tools/Steamless`: на Windows напрямую, на Linux — через Wine. Затем в файле меняется одно число: ограничение 30.0 становится 60.0.
+
+</details>
+
 ---
 
-## 🏷️ Tags & Search Keywords
+## Ручная установка
 
-`disney-epic-mickey-2` · `epic-mickey-2` · `epic-mickey` · `60fps` · `fps-unlock` · `steam-deck` · `steamos` · `proton` · `linux` · `gamebryo` · `pcgamingwiki` · `application-load-error-3:0000065432` · `oswald-toss-fix` · `framerate-unlock` · `mod` · `patch`
+1. Откройте папку игры: Steam → Disney Epic Mickey 2 → Свойства → Установленные файлы → **Обзор**.
+2. Сохраните копии `DEM2.exe` и `ConfigFiles.ini` (например, переименуйте в `*.bak`).
+3. Скопируйте в папку игры `DEM2.exe` из [`release/`](release) с заменой.
+4. Откройте `ConfigFiles.ini` в текстовом редакторе, измените строки:
+   ```ini
+   WaitForVSync=false
+   LockedFrameRate=60.0
+   LockedFrameRatePAL=60.0
+   ```
+   и добавьте в конец:
+   ```ini
+   [DefaultAbilities_Toss]
+   Height=7.5
+   ```
+   Вместо правки можно скопировать готовый [`release/ConfigFiles.ini`](release/ConfigFiles.ini).
 
 ---
 
-## 📜 License
+## Как это работает
 
-This project is licensed under the [MIT License](LICENSE).
+**Почему не работает обычный hex-патч.** Steam-версия `DEM2.exe` упакована в SteamStub — защиту от копирования (DRM) от Valve, вариант 3.1 x86. SteamStub проверяет целостность файла, поэтому после правки `DEM2.exe` в hex-редакторе игра не запускается и выдаёт ошибку `Application load error 3:0000065432`.
+
+**Решение.** [Steamless](https://github.com/atom0s/Steamless) снимает оболочку SteamStub, а связь со `steam_api.dll` остаётся. Поэтому оверлей, достижения и учёт времени работают. Затем в таблице констант (секция `.rdata`) меняется одно число с плавающей точкой:
+
+| Смещение в файле | Адрес (VA) | Было | Стало |
+|---|---|---|---|
+| `0xE3F738` | `0x01241738` | `00 00 F0 41` (30.0) | `00 00 70 42` (60.0) |
+
+Рядом лежат `-30.0` и `-90.0`. По этим трём числам `patcher.py` находит место патча и проверяет, что версия игры подходит.
+
+**`ConfigFiles.ini`.** `LockedFrameRate` и `LockedFrameRatePAL` поднимаются до 60, `WaitForVSync=false` убирает ожидание вертикальной синхронизации. `[DefaultAbilities_Toss] Height=7.5` компенсирует более низкий бросок Освальда: физика игры привязана к частоте кадров.
+
+**`AppSettings.ini` (Steam Deck).** Лежит в префиксе Proton: `compatdata/245300/pfx/.../Disney Interactive Studios/Epic Mickey 2/`. Установщик задаёт `WindowWidth=1280`, `WindowHeight=800` и полноэкранный режим. Папку `compatdata` он ищет в той же библиотеке, где стоит игра, — в том числе на microSD.
+
+---
+
+## Решение проблем
+
+| Проблема | Что делать |
+|---|---|
+| «Игра не найдена» | Укажите папку: `install.sh --game-dir "…"` или выберите её в открывшемся окне (Windows) |
+| «Игра запущена» | Закройте игру (на Steam Deck — и в игровом режиме), затем повторите |
+| «Папка настроек игры в Proton ещё не создана» | Запустите игру один раз, закройте и снова запустите `install.sh` |
+| Windows SmartScreen блокирует `install.bat` | «Подробнее» → «Выполнить в любом случае» |
+| После обновления или проверки файлов в Steam снова 30 FPS | Запустите установщик ещё раз — он обновит резервную копию и патч |
+
+---
+
+## Структура репозитория
+
+```
+├── windows/            install.bat, restore.bat, patcher.ps1 — установщик для Windows
+├── steamdeck/          install.sh, restore.sh, ярлыки .desktop — Steam Deck и Linux
+├── patcher.py          кроссплатформенный установщик на Python, патч на месте (--in-place)
+├── release/            готовые DEM2.exe (60 FPS) и ConfigFiles.ini
+├── tools/Steamless/    снятие SteamStub для patcher.py --in-place
+├── tests/              тесты: patcher.py, install.sh, patcher.ps1 (PowerShell 5.1 и 7)
+├── scripts/            package.sh — сборка архивов, render_assets.js — картинки для README
+└── docs/               тексты для архивов, заметки к релизу, HTML-макеты картинок
+```
+
+**Разработка.** Тесты запускаются командой `python -m pytest`. Архивы собираются в `dist/` командой `scripts/package.sh`. Релиз выпускается так: обновите `VERSION` и `docs/RELEASE_NOTES.md`, затем отправьте тег `vX.Y.Z` — CI соберёт архивы и опубликует релиз.
+
+---
+
+## Лицензия
+
+Скрипты — [MIT](LICENSE). Disney Epic Mickey 2 принадлежит Disney; для мода нужна купленная копия игры в Steam. [Steamless](https://github.com/atom0s/Steamless) распространяется на условиях его автора.
+
+<sub>disney-epic-mickey-2 · epic-mickey-2 · 60fps · fps-unlock · steam-deck · steamos · proton · gamebryo · application-load-error-3:0000065432 · oswald-toss-fix</sub>

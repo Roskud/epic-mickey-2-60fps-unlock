@@ -1,0 +1,18 @@
+Disney Epic Mickey 2 — 60 FPS Fix @VERSION@ (Windows)
+https://github.com/Roskud/epic-mickey-2-60fps-unlock
+
+RU
+1. Распакуйте архив целиком (папка release нужна установщику).
+2. Запустите install.bat. Установщик сам найдёт игру во всех библиотеках Steam,
+   сделает резервные копии (*.bak) и включит 60 FPS и фикс подбрасывания Освальда.
+   Если игра стоит в Program Files, Windows попросит права администратора.
+3. Запускайте игру через Steam как обычно.
+Вернуть 30 FPS: restore.bat.
+
+EN
+1. Extract the whole archive (the installer needs the release folder).
+2. Run install.bat. It finds the game in every Steam library, makes backups (*.bak)
+   and enables 60 FPS and the Oswald toss fix. If the game is in Program Files,
+   Windows asks for administrator rights.
+3. Launch the game from Steam as usual.
+Back to 30 FPS: restore.bat.

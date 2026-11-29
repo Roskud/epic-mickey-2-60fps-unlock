@@ -1,7 +1,22 @@
-# Ignore temporary and backup files
+# Build output (scripts/package.sh)
+dist/
+
+# Backups and Steamless output when testing on a real game folder
 *.bak
 *.unpacked.exe
+
+# Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.venv/
+
+# Node (scripts/render_assets.js)
+node_modules/
+
+# Editors / OS
 .vscode/
 .idea/
+*.swp
+.DS_Store
+Thumbs.db

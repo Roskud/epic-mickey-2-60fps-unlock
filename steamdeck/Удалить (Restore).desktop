@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Вернуть 30 FPS (Restore)
+Comment=Disney Epic Mickey 2: restore the original game files
+Exec=bash -c 'cd "$(dirname "$1")" && bash ./restore.sh; echo; read -r -p "Enter — выход / exit"' _ %k
+Icon=edit-undo
+Terminal=true
+Categories=Game;

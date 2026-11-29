@@ -1,0 +1,21 @@
+Disney Epic Mickey 2 — 60 FPS Fix @VERSION@ (Steam Deck / Linux)
+https://github.com/Roskud/epic-mickey-2-60fps-unlock
+
+RU
+1. Режим рабочего стола: кнопка Steam → Питание → Переключиться на рабочий стол.
+2. Распакуйте архив целиком (папка release нужна установщику).
+3. Дважды щёлкните «Установить (Install)» или выполните в Konsole: ./install.sh
+   Установщик сам найдёт игру на встроенной памяти и на microSD, сделает резервные
+   копии (*.bak), включит 60 FPS, фикс подбрасывания Освальда и на Steam Deck —
+   разрешение 1280x800 без чёрных полос.
+4. Вернитесь в игровой режим и запускайте игру.
+Вернуть 30 FPS: «Удалить (Restore)» или ./restore.sh
+
+EN
+1. Desktop Mode: Steam button → Power → Switch to Desktop.
+2. Extract the whole archive (the installer needs the release folder).
+3. Double-click "Установить (Install)" or run in Konsole: ./install.sh
+   It finds the game on internal storage and microSD, makes backups (*.bak),
+   enables 60 FPS, the Oswald toss fix and, on Steam Deck, 1280x800 without black bars.
+4. Go back to Gaming Mode and play.
+Back to 30 FPS: "Удалить (Restore)" or ./restore.sh

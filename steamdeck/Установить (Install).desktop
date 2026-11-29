@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Установить 60 FPS (Install)
+Comment=Disney Epic Mickey 2: 60 FPS & Oswald toss fix
+Exec=bash -c 'cd "$(dirname "$1")" && bash ./install.sh; echo; read -r -p "Enter — выход / exit"' _ %k
+Icon=applications-games
+Terminal=true
+Categories=Game;

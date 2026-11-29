@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .banner {
+    position: relative; height: 300px; padding: 44px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    background:
+      radial-gradient(520px 300px at 90% 0%, rgba(77,163,255,.22), transparent 70%),
+      radial-gradient(460px 260px at 0% 110%, rgba(95,220,154,.15), transparent 70%),
+      linear-gradient(180deg, #101624, #0b0f17);
+    border: 1px solid var(--border); border-radius: 18px;
+  }
+  .banner::after {
+    content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .left { position: relative; z-index: 1; max-width: 470px; }
+  .kicker { font-size: 14px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .wordmark { margin-top: 8px; font-family: "Inter Display", "Inter", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: -1.6px; line-height: 1; }
+  .wordmark em { font-style: normal; background: linear-gradient(90deg, var(--paint), var(--thinner)); -webkit-background-clip: text; color: transparent; }
+  .tagline { margin-top: 16px; font-size: 20px; line-height: 1.35; color: #c8cfdd; font-weight: 500; }
+  .tagline b { color: var(--text); }
+  .chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(24,32,51,.85); color: #cfd5e2; font-size: 13px; font-weight: 500; }
+
+  .card { position: relative; z-index: 1; width: 330px; padding: 20px; border-radius: 16px; background: rgba(18,24,38,.94); border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .label { font-size: 12px; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; font-weight: 600; }
+  .row { margin-top: 16px; }
+  .row .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .row .fps { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+  .row .ms { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+  .ticks { margin-top: 8px; display: grid; gap: 3px; height: 22px; }
+  .ticks i { display: block; border-radius: 3px; }
+  .t30 { grid-template-columns: repeat(6, 1fr); }
+  .t30 i { background: #2b3550; }
+  .t60 { grid-template-columns: repeat(12, 1fr); }
+  .t60 i { background: linear-gradient(180deg, var(--paint), #3b82d6); }
+  .row.old .fps { color: var(--faint); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12.5px; color: #c8cfdd; }
+  .foot b { color: var(--thinner); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="banner">
+    <div class="left">
+      <div class="kicker">Disney Epic Mickey 2: The Power of Two</div>
+      <div class="wordmark"><em>60 FPS</em> Fix</div>
+      <div class="tagline">Плавные <b>60 кадров в секунду</b> и исправленный бросок Освальда — <b>установка в 1 клик</b></div>
+      <div class="chips">
+        <span class="chip">Windows 10 / 11</span>
+        <span class="chip">Steam Deck · SteamOS</span>
+        <span class="chip">Оверлей и достижения Steam</span>
+        <span class="chip">Откат в 1 клик</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Время кадра · 200 мс</div>
+      <div class="row old">
+        <div class="head"><span class="fps">30 FPS</span><span class="ms">33,3 мс / кадр</span></div>
+        <div class="ticks t30"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="fps">60 FPS</span><span class="ms">16,7 мс / кадр</span></div>
+        <div class="ticks t60"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="foot"><span>[DefaultAbilities_Toss]</span><b>Height=7.5</b></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

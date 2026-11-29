@@ -1,0 +1,14 @@
+Disney Epic Mickey 2 — 60 FPS Fix @VERSION@ (manual install)
+https://github.com/Roskud/epic-mickey-2-60fps-unlock
+
+RU
+1. Откройте папку игры: Steam → Disney Epic Mickey 2 → Свойства → Установленные файлы → Обзор.
+2. Сохраните копии оригинальных DEM2.exe и ConfigFiles.ini (например, переименуйте в *.bak).
+3. Скопируйте DEM2.exe и ConfigFiles.ini из этого архива в папку игры с заменой.
+Вернуть 30 FPS: верните свои копии или выберите в Steam «Проверить целостность файлов».
+
+EN
+1. Open the game folder: Steam → Disney Epic Mickey 2 → Properties → Installed Files → Browse.
+2. Keep copies of the original DEM2.exe and ConfigFiles.ini (e.g. rename them to *.bak).
+3. Copy DEM2.exe and ConfigFiles.ini from this archive into the game folder, replacing them.
+Back to 30 FPS: put your copies back or use Steam's "Verify integrity of game files".

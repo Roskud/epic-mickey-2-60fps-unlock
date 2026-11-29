@@ -33,13 +33,37 @@ Windows и Steam Deck · Установка в 1 клик · Откат к 30 FP
 
 ## Быстрая установка
 
-### Windows
+### Windows — одной командой
+
+Откройте **PowerShell** (Пуск → введите `PowerShell`) и выполните:
+
+```powershell
+irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1 | iex
+```
+
+Затем запускайте игру через Steam как обычно.
+
+Что делает команда:
+- находит игру во всех библиотеках Steam: по реестру и `libraryfolders.vdf`, на любом диске;
+- проверяет, что `DEM2.exe` — именно Steam-версия игры, под которую сделан мод;
+- скачивает `DEM2.exe` с 60 FPS (17 МБ) и сверяет его контрольную сумму SHA-256;
+- делает резервные копии и ставит мод.
+
+Если игра стоит в `Program Files`, Windows попросит права администратора. Если игра не нашлась, откроется окно выбора папки. Временные файлы удаляются, окно PowerShell остаётся открытым.
+
+Вернуть 30 FPS (параметры `-Status`, `-Force`, `-GameDir "…"` передаются так же):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1))) -Restore
+```
+
+<details>
+<summary>Без команды: установка из архива</summary>
 
 1. Скачайте и **распакуйте целиком** [EpicMickey2_60FPS_Windows.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_Windows.zip).
 2. Запустите **`install.bat`**.
-3. Запускайте игру через Steam как обычно.
 
-Установщик сам найдёт игру во всех библиотеках Steam (по реестру и `libraryfolders.vdf`, на любом диске). Если игра стоит в `Program Files`, Windows попросит права администратора. Если игра не нашлась, откроется окно выбора папки.
+</details>
 
 ### Steam Deck — одной командой
 
@@ -94,7 +118,7 @@ curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/m
 
 ## Удаление (возврат к 30 FPS)
 
-- **Windows** — `restore.bat`.
+- **Windows** — `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1))) -Restore` или `restore.bat`.
 - **Steam Deck / Linux** — `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore`, ярлык «Удалить (Restore)» или `./restore.sh`. Удалится и `AppSettings.ini`, если его создал установщик; если файл был до установки, вернётся прежняя версия.
 
 Оригинальные файлы возвращаются из резервных копий. Если копий нет, выберите в Steam: Свойства → Установленные файлы → **Проверить целостность файлов**.
@@ -218,7 +242,7 @@ python3 patcher.py --in-place      # пропатчить свой DEM2.exe, б�
 ## Структура репозитория
 
 ```
-├── windows/            install.bat, restore.bat, patcher.ps1 — установщик для Windows
+├── windows/            get.ps1 (установка одной командой), install.bat, restore.bat, patcher.ps1
 ├── steamdeck/          install.sh, restore.sh, ярлыки .desktop — Steam Deck и Linux
 ├── patcher.py          кроссплатформенный установщик на Python, патч на месте (--in-place)
 ├── release/            готовые DEM2.exe (60 FPS) и ConfigFiles.ini

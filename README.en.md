@@ -33,13 +33,37 @@ Every version and the checksums (`SHA256SUMS.txt`) are on the [releases page](ht
 
 ## Quick install
 
-### Windows
+### Windows — one command
+
+Open **PowerShell** (Start → type `PowerShell`) and run:
+
+```powershell
+irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1 | iex
+```
+
+Then launch the game from Steam as usual.
+
+What the command does:
+- finds the game in every Steam library, on any drive (it reads the registry and `libraryfolders.vdf`);
+- checks that `DEM2.exe` is the exact Steam build the mod is made for;
+- downloads the 60 FPS `DEM2.exe` (17 MB) and verifies its SHA-256 checksum;
+- makes backups and installs the mod.
+
+If the game is in `Program Files`, Windows asks for administrator rights. If the game is not found, a folder picker opens. Temporary files are removed, and the PowerShell window stays open.
+
+Back to 30 FPS (`-Status`, `-Force` and `-GameDir "…"` are passed the same way):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1))) -Restore
+```
+
+<details>
+<summary>Without the command: install from the archive</summary>
 
 1. Download and **extract the whole** [EpicMickey2_60FPS_Windows.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_Windows.zip).
 2. Run **`install.bat`**.
-3. Launch the game from Steam as usual.
 
-The installer finds the game in every Steam library, on any drive (it reads the registry and `libraryfolders.vdf`). If the game is in `Program Files`, Windows asks for administrator rights. If the game is not found, a folder picker opens.
+</details>
 
 ### Steam Deck — one command
 
@@ -94,7 +118,7 @@ curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/m
 
 ## Uninstall (back to 30 FPS)
 
-- **Windows**: `restore.bat`.
+- **Windows**: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1))) -Restore`, or `restore.bat`.
 - **Steam Deck / Linux**: `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore`, the "Удалить (Restore)" launcher, or `./restore.sh`. If the installer created `AppSettings.ini`, restore removes it; if the file existed before, the old version comes back.
 
 The original files come back from the backups. Without backups, use Steam: Properties → Installed Files → **Verify integrity of game files**.
@@ -218,7 +242,7 @@ It sits between `-30.0` and `-90.0`. `patcher.py` uses these three numbers to fi
 ## Repository layout
 
 ```
-├── windows/            install.bat, restore.bat, patcher.ps1 — Windows installer
+├── windows/            get.ps1 (one-command install), install.bat, restore.bat, patcher.ps1
 ├── steamdeck/          install.sh, restore.sh, .desktop launchers — Steam Deck and Linux
 ├── patcher.py          cross-platform Python installer, in-place patching (--in-place)
 ├── release/            ready-made DEM2.exe (60 FPS) and ConfigFiles.ini

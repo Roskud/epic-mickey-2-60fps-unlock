@@ -3,6 +3,9 @@
     Disney Epic Mickey 2: The Power of Two — 60 FPS & Oswald toss fix (Windows installer).
 
 .EXAMPLE
+    irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1 | iex
+    one command, nothing to download by hand (get.ps1 downloads this script and runs it)
+.EXAMPLE
     install.bat                                   install, the game folder is found automatically
 .EXAMPLE
     restore.bat                                   put the original files back (30 FPS)
@@ -19,6 +22,7 @@ param(
     [switch]$NonInteractive,
     [switch]$Force,
     [string]$Lang = $env:EM2_LANG,
+    [switch]$Remote,      # started by get.ps1 (irm | iex): no restore.bat next to the script
     [switch]$Elevated
 )
 
@@ -33,6 +37,12 @@ $ConfigName    = 'ConfigFiles.ini'
 $OriginalSha256 = 'AEB0F4173156378F4E05811B97C2AEA0B3783404A53EE770F43D66D25A80931D'
 $PatchedSha256 = '5C476DA678B55B5F2736F57F17AEBA8916DB8F0A56E9698B1A9723F879D8D530'
 $ScriptDir     = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Repo          = 'Roskud/epic-mickey-2-60fps-unlock'
+# Where the 60 FPS DEM2.exe comes from when it is not next to the script (a URL or a local path)
+$PayloadUrl    = if ($env:EM2_PAYLOAD_URL) { $env:EM2_PAYLOAD_URL } else { "https://raw.githubusercontent.com/$Repo/main/release/DEM2.exe" }
+$OneLiner      = "irm https://raw.githubusercontent.com/$Repo/main/windows/get.ps1 | iex"
+$RestoreLiner  = "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/$Repo/main/windows/get.ps1))) -Restore"
+$script:TempDir = $null
 $Latin1        = [System.Text.Encoding]::GetEncoding(28591)
 
 if ($env:EM2_NONINTERACTIVE -eq '1') { $NonInteractive = $true }
@@ -130,6 +140,29 @@ function Find-Payload {
     $null
 }
 
+# Downloads the 60 FPS DEM2.exe into a temporary folder (removed on exit) and returns its path.
+function Get-RemotePayload {
+    $script:TempDir = Join-Path ([IO.Path]::GetTempPath()) ("em2-60fps-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $script:TempDir | Out-Null
+    $target = Join-Path $script:TempDir $ExeName
+    Info "Загружаю $ExeName (60 FPS, 17 МБ)..." "Downloading $ExeName (60 FPS, 17 MB)..."
+    try {
+        if ($PayloadUrl -match '^https?://') {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $ProgressPreference = 'SilentlyContinue'   # the progress bar makes downloads many times slower in PowerShell 5.1
+            Invoke-WebRequest -Uri $PayloadUrl -OutFile $target -UseBasicParsing
+        }
+        else {
+            $source = if ($PayloadUrl -match '^file:') { ([Uri]$PayloadUrl).LocalPath } else { $PayloadUrl }
+            Copy-Item -LiteralPath $source -Destination $target
+        }
+    }
+    catch {
+        Fail "Не удалось скачать $PayloadUrl. Проверьте интернет или скачайте архив со страницы релизов. ($($_.Exception.Message))" "Could not download $PayloadUrl. Check the connection or download the archive from the releases page. ($($_.Exception.Message))"
+    }
+    $target
+}
+
 # 60 FPS limit, no VSync wait and [DefaultAbilities_Toss] Height=7.5.
 # Keeps the file's line endings and every other line as it was.
 function Update-ConfigText([string]$Text) {
@@ -173,13 +206,6 @@ function Test-Writable([string]$Dir) {
 function Install-Fix {
     $exe = Join-Path $GameDir $ExeName
     $cfg = Join-Path $GameDir $ConfigName
-    $payload = Find-Payload
-    if (-not $payload) {
-        Fail "Не найден файл release\$ExeName рядом с установщиком. Распакуйте архив целиком." "release\$ExeName was not found next to the installer. Extract the whole archive."
-    }
-    if ((Get-Sha256 $payload) -ne $PatchedSha256) {
-        Fail "Файл $payload повреждён (контрольная сумма не совпала). Скачайте архив заново." "$payload is damaged (checksum mismatch). Download the archive again."
-    }
     if (-not (Test-Path -LiteralPath $cfg)) {
         Fail "В папке игры нет $ConfigName. Проверьте файлы игры в Steam." "$ConfigName is missing from the game folder. Verify the game files in Steam."
     }
@@ -193,6 +219,13 @@ function Install-Fix {
         else {
             Fail "$ExeName не совпадает с известной Steam-версией игры (уже изменён другим модом или другая версия). Проверьте целостность файлов в Steam и повторите, или запустите с -Force." "$ExeName is not the known Steam build (changed by another mod, or a different version). Verify the game files in Steam and try again, or run with -Force."
         }
+    }
+
+    # The 60 FPS exe: from the archive next to the script, otherwise downloaded (checksum-verified).
+    $payload = Find-Payload
+    if (-not $payload) { $payload = Get-RemotePayload }
+    if ((Get-Sha256 $payload) -ne $PatchedSha256) {
+        Fail "Файл $ExeName с 60 FPS повреждён (контрольная сумма не совпала). Запустите установку ещё раз." "The 60 FPS $ExeName is damaged (checksum mismatch). Run the installer again."
     }
 
     if (Test-Patched $exe) {
@@ -224,7 +257,12 @@ function Install-Fix {
     Write-Host ''
     Rule
     Ok 'Готово! Запускайте игру через Steam как обычно.' 'Done! Launch the game from Steam as usual.'
-    Info 'Откат к 30 FPS: restore.bat' 'Back to 30 FPS: restore.bat'
+    if ($Remote -or -not (Test-Path -LiteralPath (Join-Path $ScriptDir 'restore.bat'))) {
+        Info "Откат к 30 FPS: $RestoreLiner" "Back to 30 FPS: $RestoreLiner"
+    }
+    else {
+        Info 'Откат к 30 FPS: restore.bat' 'Back to 30 FPS: restore.bat'
+    }
     Rule
 }
 
@@ -295,6 +333,7 @@ try {
             $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$($MyInvocation.MyCommand.Path)`"", '-GameDir', "`"$GameDir`"", '-Lang', $Lang, '-Elevated')
             if ($Restore) { $argList += '-Restore' }
             if ($Force) { $argList += '-Force' }
+            if ($Remote) { $argList += '-Remote' }
             $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -Verb RunAs -Wait -PassThru
             exit $proc.ExitCode
         }
@@ -311,6 +350,9 @@ catch [System.ApplicationException] {
 catch {
     Write-Host "[-] $(T 'Ошибка' 'Error'): $($_.Exception.Message)" -ForegroundColor Red
     $exitCode = 2
+}
+finally {
+    if ($script:TempDir) { Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 if ($Elevated) { Read-Host (T 'Нажмите Enter для выхода' 'Press Enter to exit') | Out-Null }

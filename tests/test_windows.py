@@ -70,3 +70,63 @@ def test_unknown_steam_build_is_refused_without_force(shell, steam):
     assert result.returncode == 1
     assert "-Force" in result.stdout
     assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+
+
+def env_for(steam, **extra) -> dict:
+    return dict(os.environ, EM2_LANG="en", EM2_FORCE="1", EM2_NONINTERACTIVE="1",
+                EM2_GAME_DIR=str(steam["game"]), EM2_BASE_URL=str(ROOT / "windows"),
+                EM2_PAYLOAD_URL=str(ROOT / "release/DEM2.exe"), **extra)
+
+
+def run_command(shell: str, command: str, env: dict) -> subprocess.CompletedProcess:
+    return subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command], env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          stdin=subprocess.DEVNULL)
+
+
+def test_get_ps1_is_ascii_without_exit():
+    text = (ROOT / "windows/get.ps1").read_bytes()
+    assert text.isascii(), "irm | iex must not depend on how the download is decoded"
+    assert b"\nexit" not in text and " exit " not in text.decode()
+
+
+def test_patcher_alone_downloads_payload(shell, steam, tmp_path):
+    lone = tmp_path / "lone"
+    lone.mkdir()
+    shutil.copy(SCRIPT, lone / "patcher.ps1")
+    result = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(lone / "patcher.ps1")],
+                            env=env_for(steam), capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", stdin=subprocess.DEVNULL)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Downloading DEM2.exe" in result.stdout
+    assert "-Restore" in result.stdout  # tells the one-line restore, not restore.bat
+    assert patcher.is_patched(steam["game"] / "DEM2.exe")
+
+
+def test_damaged_download_changes_nothing(shell, steam, tmp_path):
+    lone = tmp_path / "lone"
+    lone.mkdir()
+    shutil.copy(SCRIPT, lone / "patcher.ps1")
+    bad = tmp_path / "bad.exe"
+    bad.write_bytes(b"MZ not the real thing")
+    result = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(lone / "patcher.ps1")],
+                            env=env_for(steam, EM2_PAYLOAD_URL=str(bad)), capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    assert result.returncode == 1
+    assert "checksum" in result.stdout
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+
+
+def test_one_liner_irm_iex_and_restore(shell, steam):
+    """irm .../get.ps1 | iex, then the scriptblock form with -Restore; the session must survive both."""
+    get = str(ROOT / "windows/get.ps1").replace("'", "''")
+    install = run_command(shell, f"Get-Content -Raw -LiteralPath '{get}' | Invoke-Expression; 'SESSION-ALIVE'", env_for(steam))
+    assert "SESSION-ALIVE" in install.stdout, install.stdout + install.stderr
+    assert "Done!" in install.stdout
+    assert patcher.is_patched(steam["game"] / "DEM2.exe")
+
+    restore = run_command(shell, f"& ([scriptblock]::Create((Get-Content -Raw -LiteralPath '{get}'))) -Restore; 'SESSION-ALIVE'",
+                          env_for(steam))
+    assert "SESSION-ALIVE" in restore.stdout, restore.stdout + restore.stderr
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+    assert (steam["game"] / "ConfigFiles.ini").read_bytes() == SAMPLE_CONFIG.encode("latin-1")

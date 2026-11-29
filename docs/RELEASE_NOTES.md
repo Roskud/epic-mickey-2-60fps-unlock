@@ -12,6 +12,8 @@
 
 - Steam Deck: install with one command, nothing to download by hand:
   `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash`
+- Windows: install with one command in PowerShell:
+  `irm https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/windows/get.ps1 | iex`
 - The installers only replace the known Steam `DEM2.exe` (SHA-256 `aeb0f417…`); anything else needs `--force`.
 
 - New installers for Windows and Steam Deck with one shared behaviour: `--status`, `--restore`, `--game-dir`, non-interactive mode, Russian and English messages.

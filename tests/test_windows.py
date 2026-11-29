@@ -22,8 +22,9 @@ def shell(request) -> str:
     return request.param
 
 
-def run(shell: str, game: Path, *args: str, lang: str = "en") -> subprocess.CompletedProcess:
-    env = dict(os.environ, EM2_LANG=lang)
+def run(shell: str, game: Path, *args: str, lang: str = "en", force: bool = True) -> subprocess.CompletedProcess:
+    # the fake game's DEM2.exe is not the real Steam build
+    env = dict(os.environ, EM2_LANG=lang, EM2_FORCE="1" if force else "0")
     command = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT),
                "-GameDir", str(game), "-NonInteractive", *args]
     return subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8",
@@ -62,3 +63,10 @@ def test_missing_game_fails(shell, tmp_path):
     result = run(shell, tmp_path)
     assert result.returncode == 1
     assert "DEM2.exe" in result.stdout
+
+
+def test_unknown_steam_build_is_refused_without_force(shell, steam):
+    result = run(shell, steam["game"], force=False)
+    assert result.returncode == 1
+    assert "-Force" in result.stdout
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE

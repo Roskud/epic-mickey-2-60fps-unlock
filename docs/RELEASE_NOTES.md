@@ -10,6 +10,10 @@
 
 ### 1.1.0
 
+- Steam Deck: install with one command, nothing to download by hand:
+  `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash`
+- The installers only replace the known Steam `DEM2.exe` (SHA-256 `aeb0f417…`); anything else needs `--force`.
+
 - New installers for Windows and Steam Deck with one shared behaviour: `--status`, `--restore`, `--game-dir`, non-interactive mode, Russian and English messages.
 - Windows: fixed garbled Cyrillic in Windows PowerShell 5.1, a broken `restore.bat`, a crash in the folder picker; finds every Steam library on every drive; asks for administrator rights when the game is in `Program Files`; no longer starts the Microsoft Store when Python is missing.
 - Steam Deck: the resolution is set for games on microSD too and only on Steam Deck (`--resolution`); `restore.sh` finds every library and reverts `AppSettings.ini`; new "Удалить (Restore)" launcher.

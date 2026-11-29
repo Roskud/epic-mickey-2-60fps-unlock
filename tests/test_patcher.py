@@ -66,13 +66,15 @@ def test_steamstub_detected_by_bind_section():
 
 def test_install_and_restore(steam):
     game: Path = steam["game"]
-    assert patcher.main([str(game)]) == 0
+    assert patcher.main([str(game)]) == 1  # the fake exe is not the known Steam build
+    assert (game / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+    assert patcher.main([str(game), "--force"]) == 0
     assert patcher.is_patched(game / "DEM2.exe")
     assert (game / "DEM2.exe.bak").read_bytes() == ORIGINAL_EXE
     assert patcher.config_ok((game / "ConfigFiles.ini").read_bytes().decode("latin-1"))
 
     # second run changes nothing and keeps the original backup
-    assert patcher.main([str(game)]) == 0
+    assert patcher.main([str(game), "--force"]) == 0
     assert (game / "DEM2.exe.bak").read_bytes() == ORIGINAL_EXE
 
     assert patcher.main([str(game), "--restore"]) == 0
@@ -107,5 +109,5 @@ def test_damaged_payload_is_refused(steam, tmp_path, monkeypatch):
     shutil.copy(ROOT / "patcher.py", fake_root)
     (fake_root / "release/DEM2.exe").write_bytes(b"MZ broken")
     monkeypatch.setattr(patcher, "SCRIPT_DIR", fake_root)
-    assert patcher.main([str(steam["game"])]) == 1
+    assert patcher.main([str(steam["game"]), "--force"]) == 1
     assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE

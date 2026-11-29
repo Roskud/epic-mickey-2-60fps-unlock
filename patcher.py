@@ -27,6 +27,8 @@ VERSION = "1.1.0"
 GAME_NAME = "Disney Epic Mickey 2"
 EXE = "DEM2.exe"
 CONFIG = "ConfigFiles.ini"
+# DEM2.exe of the Steam release (SteamStub-protected) and the 60 FPS build made from it
+ORIGINAL_SHA256 = "aeb0f4173156378f4e05811b97c2aea0b3783404a53ee770f43d66d25a80931d"
 PATCHED_SHA256 = "5c476da678b55b5f2736f57f17aeba8916db8f0a56e9698b1a9723f879d8d530"
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -189,7 +191,7 @@ def find_payload(game_dir: Path) -> Path | None:
     return None
 
 
-def install_exe(game_dir: Path, use_payload: bool = True) -> str:
+def install_exe(game_dir: Path, use_payload: bool = True, force: bool = False) -> str:
     exe = game_dir / EXE
     backup = exe.with_name(EXE + ".bak")
     if is_patched(exe):
@@ -197,6 +199,10 @@ def install_exe(game_dir: Path, use_payload: bool = True) -> str:
 
     payload = find_payload(game_dir) if use_payload else None
     if payload is not None:
+        # the ready-made exe is built from one exact Steam build; do not put it over anything else
+        if sha256(exe) != ORIGINAL_SHA256 and not force:
+            raise PatchError(f"{EXE} is not the known Steam build (changed by another mod, or a different "
+                             "version); verify the game files in Steam, or use --force or --in-place")
         if sha256(payload) != PATCHED_SHA256:
             raise PatchError(f"{payload} is damaged (checksum mismatch); download it again")
         new_data = payload.read_bytes()
@@ -273,7 +279,13 @@ def restore(game_dir: Path) -> list[str]:
 
 def status(game_dir: Path) -> None:
     exe, config = game_dir / EXE, game_dir / CONFIG
-    print(f"    {EXE}: {'patched (60 FPS)' if is_patched(exe) else 'original or a different build'}")
+    if is_patched(exe):
+        state = "patched (60 FPS)"
+    elif exe.is_file() and sha256(exe) == ORIGINAL_SHA256:
+        state = "original Steam build (30 FPS)"
+    else:
+        state = "unknown build"
+    print(f"    {EXE}: {state}")
     ok = config.is_file() and config_ok(config.read_bytes().decode("latin-1"))
     print(f"    {CONFIG}: {'60 FPS settings and toss fix are in place' if ok else 'no mod changes'}")
     for name in (EXE, CONFIG):
@@ -288,6 +300,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--status", action="store_true", help="show what is installed")
     parser.add_argument("--in-place", action="store_true",
                         help="patch the game's own DEM2.exe even if release/DEM2.exe is available")
+    parser.add_argument("--force", action="store_true",
+                        help="install release/DEM2.exe over a DEM2.exe that is not the known Steam build")
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
 
@@ -315,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if not (game_dir / CONFIG).is_file():
                 raise PatchError(f"{CONFIG} is missing from the game folder; verify the game files in Steam")
-            print(f"[+] {EXE}: {install_exe(game_dir, use_payload=not args.in_place)}")
+            print(f"[+] {EXE}: {install_exe(game_dir, use_payload=not args.in_place, force=args.force)}")
             install_config(game_dir)
             print(f"[+] {CONFIG}: LockedFrameRate=60.0, WaitForVSync=false, [DefaultAbilities_Toss] Height=7.5")
             print("[+] Done! Launch the game from Steam as usual. Back to 30 FPS: patcher.py --restore")

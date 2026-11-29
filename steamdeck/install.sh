@@ -2,6 +2,10 @@
 # Disney Epic Mickey 2: The Power of Two — 60 FPS & Oswald toss fix
 # Installer for Steam Deck (SteamOS) and desktop Linux (Steam + Proton).
 #
+# One command, nothing to download by hand (Konsole, Desktop Mode):
+#   curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore
+#
 #   ./install.sh                      install (finds the game automatically)
 #   ./install.sh --restore            put the original files back (30 FPS)
 #   ./install.sh --status             show what is installed, change nothing
@@ -9,9 +13,10 @@
 #   ./install.sh --resolution 1280x800|auto|off
 #                                     in-game resolution (auto: 1280x800 on Steam Deck only)
 #   ./install.sh --yes                never ask questions (also EM2_NONINTERACTIVE=1)
+#   ./install.sh --force              install over a DEM2.exe that is not the known Steam build
 #
 # The same settings can be given as environment variables:
-#   EM2_GAME_DIR, EM2_RESOLUTION, EM2_NONINTERACTIVE=1, EM2_LANG=ru|en
+#   EM2_GAME_DIR, EM2_RESOLUTION, EM2_NONINTERACTIVE=1, EM2_FORCE=1, EM2_LANG=ru|en
 set -euo pipefail
 
 readonly VERSION="1.1.0"
@@ -19,16 +24,29 @@ readonly APP_ID="245300"
 readonly GAME_NAME="Disney Epic Mickey 2"
 readonly EXE="DEM2.exe"
 readonly CONFIG="ConfigFiles.ini"
+readonly REPO="Roskud/epic-mickey-2-60fps-unlock"
+# DEM2.exe of the Steam release (SteamStub-protected) and the 60 FPS build made from it
+readonly ORIGINAL_SHA256="aeb0f4173156378f4e05811b97c2aea0b3783404a53ee770f43d66d25a80931d"
 readonly PATCHED_SHA256="5c476da678b55b5f2736f57f17aeba8916db8f0a56e9698b1a9723f879d8d530"
+# Where the 60 FPS DEM2.exe comes from when the script runs without its archive (curl | bash)
+PAYLOAD_URL="${EM2_PAYLOAD_URL:-https://raw.githubusercontent.com/$REPO/main/release/DEM2.exe}"
+readonly ONE_LINER="curl -fsSL https://raw.githubusercontent.com/$REPO/main/steamdeck/install.sh | bash"
 readonly APPSETTINGS_REL="pfx/drive_c/users/steamuser/AppData/Roaming/Disney Interactive Studios/Epic Mickey 2"
 readonly CREATED_MARK=".em2-60fps-created"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Empty when the script is piped into bash: then there is no archive next to it.
+SCRIPT_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+TMP_DIR=""
+trap '[ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"' EXIT
 
 action="install"
 game_dir="${EM2_GAME_DIR:-}"
 resolution="${EM2_RESOLUTION:-auto}"
 noninteractive="${EM2_NONINTERACTIVE:-0}"
+force="${EM2_FORCE:-0}"
 
 # ---------------------------------------------------------------- messages
 
@@ -55,39 +73,59 @@ die()  { printf '%s[-]%s %s\n' "$C_ERR" "$C_OFF" "$(t "$1" "$2")" >&2; exit 1; }
 rule() { printf '%s%s%s\n' "$C_HEAD" "============================================================" "$C_OFF"; }
 
 usage() {
-    sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    cat <<EOF
+Disney Epic Mickey 2 — 60 FPS Fix $VERSION (Steam Deck / Linux)
+
+  $ONE_LINER
+  $ONE_LINER -s -- --restore
+
+  install.sh                    install (finds the game automatically)
+  install.sh --restore          put the original files back (30 FPS)
+  install.sh --status           show what is installed, change nothing
+  install.sh --game-dir DIR     use this game folder
+  install.sh --resolution 1280x800|auto|off
+                                in-game resolution (auto: 1280x800 on Steam Deck only)
+  install.sh --yes              never ask questions
+  install.sh --force            install over a DEM2.exe that is not the known Steam build
+
+Environment: EM2_GAME_DIR, EM2_RESOLUTION, EM2_NONINTERACTIVE=1, EM2_FORCE=1, EM2_LANG=ru|en
+EOF
 }
 
 # ---------------------------------------------------------------- arguments
 
-while [ $# -gt 0 ]; do
-    case "$1" in
-        --restore|--uninstall) action="restore" ;;
-        --status) action="status" ;;
-        --game-dir) [ $# -ge 2 ] || die "Не указана папка для --game-dir" "--game-dir needs a folder"; game_dir="$2"; shift ;;
-        --game-dir=*) game_dir="${1#*=}" ;;
-        --resolution) [ $# -ge 2 ] || die "Не указано значение для --resolution" "--resolution needs a value"; resolution="$2"; shift ;;
-        --resolution=*) resolution="${1#*=}" ;;
-        -y|--yes|--non-interactive) noninteractive=1 ;;
-        -h|--help) usage; exit 0 ;;
-        -V|--version) echo "$VERSION"; exit 0 ;;
-        *)
-            if [ -d "$1" ] && [ -z "$game_dir" ]; then
-                game_dir="$1"
-            else
-                die "Неизвестный параметр: $1 (см. --help)" "Unknown option: $1 (see --help)"
-            fi
-            ;;
+parse_args() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --restore|--uninstall) action="restore" ;;
+            --status) action="status" ;;
+            --game-dir) [ $# -ge 2 ] || die "Не указана папка для --game-dir" "--game-dir needs a folder"; game_dir="$2"; shift ;;
+            --game-dir=*) game_dir="${1#*=}" ;;
+            --resolution) [ $# -ge 2 ] || die "Не указано значение для --resolution" "--resolution needs a value"; resolution="$2"; shift ;;
+            --resolution=*) resolution="${1#*=}" ;;
+            -y|--yes|--non-interactive) noninteractive=1 ;;
+            -f|--force) force=1 ;;
+            -h|--help) usage; exit 0 ;;
+            -V|--version) echo "$VERSION"; exit 0 ;;
+            *)
+                if [ -d "$1" ] && [ -z "$game_dir" ]; then
+                    game_dir="$1"
+                else
+                    die "Неизвестный параметр: $1 (см. --help)" "Unknown option: $1 (see --help)"
+                fi
+                ;;
+        esac
+        shift
+    done
+
+    case "$resolution" in
+        auto|off|[0-9]*x[0-9]*) ;;
+        *) die "--resolution: нужно auto, off или ШИРИНАxВЫСОТА, например 1280x800" "--resolution: use auto, off or WIDTHxHEIGHT, e.g. 1280x800" ;;
     esac
-    shift
-done
+}
 
-case "$resolution" in
-    auto|off|[0-9]*x[0-9]*) ;;
-    *) die "--resolution: нужно auto, off или ШИРИНАxВЫСОТА, например 1280x800" "--resolution: use auto, off or WIDTHxHEIGHT, e.g. 1280x800" ;;
-esac
-
-interactive() { [ "$noninteractive" != "1" ] && [ -t 0 ]; }
+# Questions go to the terminal even when the script itself arrives on stdin (curl | bash).
+interactive() { [ "$noninteractive" != "1" ] && { [ -t 0 ] || { : < /dev/tty; } 2>/dev/null; }; }
 
 # ---------------------------------------------------------------- helpers
 
@@ -160,17 +198,41 @@ ask_game_dir() {
         fi
     fi
     if [ -z "$selected" ] && interactive; then
-        read -r -p "$(t "Путь к папке игры: " "Game folder: ")" selected
+        if [ -t 0 ]; then
+            read -r -p "$(t "Путь к папке игры: " "Game folder: ")" selected
+        else
+            read -r -p "$(t "Путь к папке игры: " "Game folder: ")" selected < /dev/tty
+        fi
     fi
     printf '%s' "$selected"
 }
 
-payload_exe() {
+local_payload() {
     local p
+    [ -n "$SCRIPT_DIR" ] || return 1
     for p in "$SCRIPT_DIR/release/$EXE" "$SCRIPT_DIR/../release/$EXE" "$SCRIPT_DIR/$EXE"; do
         if [ -f "$p" ] && [ "$p" != "$game_dir/$EXE" ]; then printf '%s\n' "$p"; return 0; fi
     done
     return 1
+}
+
+download() {  # download URL FILE
+    if command -v curl >/dev/null 2>&1; then
+        curl -fL --retry 3 --connect-timeout 20 --progress-bar -o "$2" "$1"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q --show-progress -O "$2" "$1"
+    else
+        die "Нужен curl или wget для загрузки $EXE" "curl or wget is needed to download $EXE"
+    fi
+}
+
+# Downloads the 60 FPS DEM2.exe into a temporary folder (removed on exit) and prints its path.
+download_payload() {
+    TMP_DIR="$(mktemp -d)"
+    info "Загружаю $EXE (60 FPS, 17 МБ)..." "Downloading $EXE (60 FPS, 17 MB)..."
+    download "$PAYLOAD_URL" "$TMP_DIR/$EXE" ||
+        die "Не удалось скачать $PAYLOAD_URL. Проверьте интернет или скачайте архив со страницы релизов." \
+            "Could not download $PAYLOAD_URL. Check the connection or download the archive from the releases page."
 }
 
 # Rewrites ConfigFiles.ini: 60 FPS limit, no VSync wait, [DefaultAbilities_Toss] Height=7.5.
@@ -282,14 +344,30 @@ restore_resolution() {
 # ---------------------------------------------------------------- actions
 
 do_install() {
-    local exe="$game_dir/$EXE" cfg="$game_dir/$CONFIG" payload
-    payload="$(payload_exe)" || die "Не найден файл release/$EXE рядом с установщиком. Распакуйте архив целиком." \
-                                   "release/$EXE was not found next to the installer. Extract the whole archive."
-    [ "$(sha256 "$payload")" = "$PATCHED_SHA256" ] ||
-        die "Файл $payload повреждён (контрольная сумма не совпала). Скачайте архив заново." \
-            "$payload is damaged (checksum mismatch). Download the archive again."
+    local exe="$game_dir/$EXE" cfg="$game_dir/$CONFIG" payload exe_sha
     [ -f "$cfg" ] || die "В папке игры нет $CONFIG. Проверьте файлы игры в Steam." \
                          "$CONFIG is missing from the game folder. Verify the game files in Steam."
+
+    # The 60 FPS exe is built from one exact Steam build; refuse to replace anything else.
+    exe_sha="$(sha256 "$exe")"
+    if [ "$exe_sha" != "$PATCHED_SHA256" ] && [ "$exe_sha" != "$ORIGINAL_SHA256" ]; then
+        if [ "$force" = "1" ]; then
+            warn "$EXE не совпадает с известной Steam-версией — устанавливаю, потому что указан --force." \
+                 "$EXE is not the known Steam build; installing anyway because of --force."
+        else
+            die "$EXE не совпадает с известной Steam-версией игры (уже изменён другим модом или другая версия). Проверьте целостность файлов в Steam и повторите, или запустите с --force." \
+                "$EXE is not the known Steam build (changed by another mod, or a different version). Verify the game files in Steam and try again, or run with --force."
+        fi
+    fi
+
+    # The 60 FPS exe: from the archive next to the script, otherwise downloaded (checksum-verified).
+    if ! payload="$(local_payload)"; then
+        download_payload
+        payload="$TMP_DIR/$EXE"
+    fi
+    [ "$(sha256 "$payload")" = "$PATCHED_SHA256" ] ||
+        die "Файл $EXE с 60 FPS повреждён (контрольная сумма не совпала). Запустите установку ещё раз." \
+            "The 60 FPS $EXE is damaged (checksum mismatch). Run the installer again."
 
     # DEM2.exe: keep one backup of the original; refresh it if Steam has replaced the exe since.
     if is_patched "$exe"; then
@@ -326,7 +404,11 @@ do_install() {
         info "Можно вернуться в игровой режим: значок «Вернуться в игровой режим» на рабочем столе." \
              "You can go back to Gaming Mode: the \"Return to Gaming Mode\" icon on the desktop."
     fi
-    info "Откат к 30 FPS: restore.sh" "Back to 30 FPS: restore.sh"
+    if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/restore.sh" ]; then
+        info "Откат к 30 FPS: restore.sh" "Back to 30 FPS: restore.sh"
+    else
+        info "Откат к 30 FPS: $ONE_LINER -s -- --restore" "Back to 30 FPS: $ONE_LINER -s -- --restore"
+    fi
     rule
 }
 
@@ -352,11 +434,11 @@ do_restore() {
 
 do_status() {
     local exe="$game_dir/$EXE" cfg="$game_dir/$CONFIG" dir name
-    if is_patched "$exe"; then
-        ok "$EXE: пропатчен (60 FPS)" "$EXE: patched (60 FPS)"
-    else
-        info "$EXE: оригинальный или другой версии" "$EXE: original or a different build"
-    fi
+    case "$(sha256 "$exe")" in
+        "$PATCHED_SHA256") ok "$EXE: пропатчен (60 FPS)" "$EXE: patched (60 FPS)" ;;
+        "$ORIGINAL_SHA256") info "$EXE: оригинальный из Steam (30 FPS)" "$EXE: original Steam build (30 FPS)" ;;
+        *) warn "$EXE: неизвестная версия" "$EXE: unknown build" ;;
+    esac
     if config_ok "$cfg"; then
         ok "$CONFIG: настройки 60 FPS и фикс подбрасывания на месте" "$CONFIG: 60 FPS settings and toss fix are in place"
     else
@@ -374,30 +456,36 @@ do_status() {
 
 # ---------------------------------------------------------------- main
 
-rule
-printf '  Disney Epic Mickey 2 — 60 FPS Fix %s (%s)\n' "$VERSION" "$(t "Steam Deck / Linux" "Steam Deck / Linux")"
-rule
+# Everything runs from here, so a script cut off while downloading (curl | bash) does nothing.
+main() {
+    parse_args "$@"
+    rule
+    printf '  Disney Epic Mickey 2 — 60 FPS Fix %s (%s)\n' "$VERSION" "$(t "Steam Deck / Linux" "Steam Deck / Linux")"
+    rule
 
-if [ -n "$game_dir" ]; then
-    [ -f "$game_dir/$EXE" ] || die "В папке «$game_dir» нет $EXE" "$EXE was not found in \"$game_dir\""
-elif ! game_dir="$(find_game_dir)"; then
-    warn "Игра не найдена в библиотеках Steam автоматически." "The game was not found in your Steam libraries."
-    game_dir="$(ask_game_dir)"
-    [ -n "$game_dir" ] && [ -f "$game_dir/$EXE" ] ||
-        die "$EXE не найден. Укажите папку игры: ./install.sh --game-dir \"/путь/к/$GAME_NAME\"" \
-            "$EXE not found. Pass the game folder: ./install.sh --game-dir \"/path/to/$GAME_NAME\""
-fi
-game_dir="$(cd "$game_dir" && pwd)"
-ok "Папка игры: $game_dir" "Game folder: $game_dir"
+    if [ -n "$game_dir" ]; then
+        [ -f "$game_dir/$EXE" ] || die "В папке «$game_dir» нет $EXE" "$EXE was not found in \"$game_dir\""
+    elif ! game_dir="$(find_game_dir)"; then
+        warn "Игра не найдена в библиотеках Steam автоматически." "The game was not found in your Steam libraries."
+        game_dir="$(ask_game_dir)"
+        [ -n "$game_dir" ] && [ -f "$game_dir/$EXE" ] ||
+            die "$EXE не найден. Укажите папку игры: ./install.sh --game-dir \"/путь/к/$GAME_NAME\"" \
+                "$EXE not found. Pass the game folder: ./install.sh --game-dir \"/path/to/$GAME_NAME\""
+    fi
+    game_dir="$(cd "$game_dir" && pwd)"
+    ok "Папка игры: $game_dir" "Game folder: $game_dir"
 
-if [ "$action" != "status" ] && game_running; then
-    die "Игра запущена — закройте её и запустите установщик снова." "The game is running. Close it and run the installer again."
-fi
-[ "$action" = "status" ] || [ -w "$game_dir" ] ||
-    die "Нет прав на запись в $game_dir" "No write permission for $game_dir"
+    if [ "$action" != "status" ] && game_running; then
+        die "Игра запущена — закройте её и запустите установщик снова." "The game is running. Close it and run the installer again."
+    fi
+    [ "$action" = "status" ] || [ -w "$game_dir" ] ||
+        die "Нет прав на запись в $game_dir" "No write permission for $game_dir"
 
-case "$action" in
-    install) do_install ;;
-    restore) do_restore ;;
-    status) do_status ;;
-esac
+    case "$action" in
+        install) do_install ;;
+        restore) do_restore ;;
+        status) do_status ;;
+    esac
+}
+
+main "$@"

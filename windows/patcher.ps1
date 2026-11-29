@@ -17,6 +17,7 @@ param(
     [switch]$Status,
     [string]$GameDir = $env:EM2_GAME_DIR,
     [switch]$NonInteractive,
+    [switch]$Force,
     [string]$Lang = $env:EM2_LANG,
     [switch]$Elevated
 )
@@ -28,11 +29,14 @@ $Version       = '1.1.0'
 $GameName      = 'Disney Epic Mickey 2'
 $ExeName       = 'DEM2.exe'
 $ConfigName    = 'ConfigFiles.ini'
+# DEM2.exe of the Steam release (SteamStub-protected) and the 60 FPS build made from it
+$OriginalSha256 = 'AEB0F4173156378F4E05811B97C2AEA0B3783404A53EE770F43D66D25A80931D'
 $PatchedSha256 = '5C476DA678B55B5F2736F57F17AEBA8916DB8F0A56E9698B1A9723F879D8D530'
 $ScriptDir     = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Latin1        = [System.Text.Encoding]::GetEncoding(28591)
 
 if ($env:EM2_NONINTERACTIVE -eq '1') { $NonInteractive = $true }
+if ($env:EM2_FORCE -eq '1') { $Force = $true }
 if (-not $Lang) {
     $Lang = if ((Get-Culture).TwoLetterISOLanguageName -eq 'ru') { 'ru' } else { 'en' }
 }
@@ -180,6 +184,17 @@ function Install-Fix {
         Fail "В папке игры нет $ConfigName. Проверьте файлы игры в Steam." "$ConfigName is missing from the game folder. Verify the game files in Steam."
     }
 
+    # The 60 FPS exe is built from one exact Steam build; refuse to replace anything else.
+    $exeSha = Get-Sha256 $exe
+    if ($exeSha -ne $PatchedSha256 -and $exeSha -ne $OriginalSha256) {
+        if ($Force) {
+            Warn "$ExeName не совпадает с известной Steam-версией — устанавливаю, потому что указан -Force." "$ExeName is not the known Steam build; installing anyway because of -Force."
+        }
+        else {
+            Fail "$ExeName не совпадает с известной Steam-версией игры (уже изменён другим модом или другая версия). Проверьте целостность файлов в Steam и повторите, или запустите с -Force." "$ExeName is not the known Steam build (changed by another mod, or a different version). Verify the game files in Steam and try again, or run with -Force."
+        }
+    }
+
     if (Test-Patched $exe) {
         Ok "$ExeName уже пропатчен (60 FPS)" "$ExeName is already patched (60 FPS)"
         if (-not (Test-Path -LiteralPath "$exe.bak")) {
@@ -235,8 +250,11 @@ function Restore-Fix {
 function Show-Status {
     $exe = Join-Path $GameDir $ExeName
     $cfg = Join-Path $GameDir $ConfigName
-    if (Test-Patched $exe) { Ok "${ExeName}: пропатчен (60 FPS)" "${ExeName}: patched (60 FPS)" }
-    else { Info "${ExeName}: оригинальный или другой версии" "${ExeName}: original or a different build" }
+    switch (Get-Sha256 $exe) {
+        $PatchedSha256  { Ok "${ExeName}: пропатчен (60 FPS)" "${ExeName}: patched (60 FPS)" }
+        $OriginalSha256 { Info "${ExeName}: оригинальный из Steam (30 FPS)" "${ExeName}: original Steam build (30 FPS)" }
+        default         { Warn "${ExeName}: неизвестная версия" "${ExeName}: unknown build" }
+    }
     if ((Test-Path -LiteralPath $cfg) -and (Test-ConfigOk $cfg)) { Ok "${ConfigName}: настройки 60 FPS и фикс подбрасывания на месте" "${ConfigName}: 60 FPS settings and toss fix are in place" }
     else { Info "${ConfigName}: без изменений мода" "${ConfigName}: no mod changes" }
     foreach ($name in $ExeName, $ConfigName) {
@@ -276,6 +294,7 @@ try {
             Info 'Папка игры защищена — запрашиваю права администратора...' 'The game folder is protected, asking for administrator rights...'
             $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$($MyInvocation.MyCommand.Path)`"", '-GameDir', "`"$GameDir`"", '-Lang', $Lang, '-Elevated')
             if ($Restore) { $argList += '-Restore' }
+            if ($Force) { $argList += '-Force' }
             $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -Verb RunAs -Wait -PassThru
             exit $proc.ExitCode
         }

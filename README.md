@@ -41,19 +41,41 @@ Windows и Steam Deck · Установка в 1 клик · Откат к 30 FP
 
 Установщик сам найдёт игру во всех библиотеках Steam (по реестру и `libraryfolders.vdf`, на любом диске). Если игра стоит в `Program Files`, Windows попросит права администратора. Если игра не нашлась, откроется окно выбора папки.
 
-### Steam Deck
+### Steam Deck — одной командой
 
-1. Перейдите в **режим рабочего стола**: кнопка Steam → Питание → Переключиться на рабочий стол.
-2. Скачайте и распакуйте [EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip).
-3. Дважды щёлкните **«Установить (Install)»**. Можно и в Konsole: `./install.sh`.
-4. Вернитесь в игровой режим и играйте.
+Перейдите в **режим рабочего стола** (кнопка Steam → Питание → Переключиться на рабочий стол), откройте **Konsole** и выполните:
 
-Установщик находит игру и на встроенной памяти, и на карте microSD, и во Flatpak-версии Steam. На Steam Deck он ещё выставляет в игре родное разрешение **1280×800** — без чёрных полос.
+```bash
+curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash
+```
 
-<img src="assets/install-steamdeck.png" alt="Установка на Steam Deck: игра найдена на microSD" width="920"/>
+Вернитесь в игровой режим и играйте. Пароль `sudo` не нужен, скачивать ничего вручную тоже не нужно.
+
+Что делает команда:
+- находит игру на встроенной памяти, на карте microSD и во Flatpak-версии Steam;
+- проверяет, что `DEM2.exe` — именно Steam-версия игры, под которую сделан мод;
+- скачивает `DEM2.exe` с 60 FPS (17 МБ) и сверяет его контрольную сумму SHA-256;
+- делает резервные копии и ставит мод;
+- на Steam Deck выставляет в игре родное разрешение **1280×800** — без чёрных полос.
+
+Вернуть 30 FPS — та же команда с `--restore`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore
+```
+
+<details>
+<summary>Без команды: установка из архива</summary>
+
+1. Скачайте и распакуйте [EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip).
+2. Дважды щёлкните **«Установить (Install)»** или выполните в Konsole `./install.sh`.
+
+</details>
+
+<img src="assets/install-steamdeck.png" alt="Установка на Steam Deck одной командой: игра найдена на microSD" width="920"/>
 
 > [!NOTE]
-> Снимок отрисован из HTML в `docs/mockup` (`node scripts/render_assets.js`). Текст в окне — настоящий вывод `install.sh`.
+> Снимок отрисован из HTML в `docs/mockup` (`node scripts/render_assets.js`). Текст в окне — настоящий вывод установщика.
 
 ---
 
@@ -63,7 +85,7 @@ Windows и Steam Deck · Установка в 1 клик · Откат к 30 FP
 - **Исправлен бросок Освальда.** При 60 FPS Освальд подбрасывает Микки ниже, и во 2-м эпизоде на некоторые уступы не допрыгнуть. Значение `Height=7.5` в `[DefaultAbilities_Toss]` возвращает нужную высоту.
 - **Steam работает как обычно**: оверлей (`Shift+Tab`), статус «В игре», достижения и счётчик часов.
 - **Резервные копии.** Перед изменениями сохраняются `DEM2.exe.bak` и `ConfigFiles.ini.bak`. Повторный запуск установщика их не затирает. Если Steam обновил или восстановил `DEM2.exe`, копия обновится.
-- **Проверка файлов**: контрольная сумма SHA-256 готового `DEM2.exe` сверяется до установки. Изменения в `ConfigFiles.ini` проверяются после записи.
+- **Проверка файлов**: установщик ставит мод только поверх известной Steam-версии `DEM2.exe` (SHA-256 `aeb0f417…`). Контрольная сумма готового `DEM2.exe` сверяется до установки, изменения в `ConfigFiles.ini` — после записи.
 - **Аккуратная правка конфига**: меняются только нужные строки. Окончания строк файла сохраняются, а уже существующий раздел `[DefaultAbilities_Toss]` исправляется, а не дублируется.
 - **Защита от ошибок**: установщик не трогает файлы, пока игра запущена. При ошибке он выходит с понятным сообщением и кодом ≠ 0.
 - **Русский и английский**: язык сообщений выбирается по языку системы.
@@ -73,7 +95,7 @@ Windows и Steam Deck · Установка в 1 клик · Откат к 30 FP
 ## Удаление (возврат к 30 FPS)
 
 - **Windows** — `restore.bat`.
-- **Steam Deck / Linux** — ярлык «Удалить (Restore)» или `./restore.sh`. Удалится и `AppSettings.ini`, если его создал установщик; если файл был до установки, вернётся прежняя версия.
+- **Steam Deck / Linux** — `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore`, ярлык «Удалить (Restore)» или `./restore.sh`. Удалится и `AppSettings.ini`, если его создал установщик; если файл был до установки, вернётся прежняя версия.
 
 Оригинальные файлы возвращаются из резервных копий. Если копий нет, выберите в Steam: Свойства → Установленные файлы → **Проверить целостность файлов**.
 
@@ -93,8 +115,11 @@ Windows и Steam Deck · Установка в 1 клик · Откат к 30 FP
 | `--resolution 1920x1080` | Задать своё разрешение (на любом устройстве) |
 | `--resolution off` | Не трогать разрешение |
 | `--yes` | Ничего не спрашивать (для скриптов) |
+| `--force` | Ставить, даже если `DEM2.exe` не совпадает с известной Steam-версией |
 
-Те же настройки задаются переменными окружения `EM2_GAME_DIR`, `EM2_RESOLUTION`, `EM2_NONINTERACTIVE=1`, `EM2_LANG=ru|en`.
+Те же настройки задаются переменными окружения `EM2_GAME_DIR`, `EM2_RESOLUTION`, `EM2_NONINTERACTIVE=1`, `EM2_FORCE=1`, `EM2_LANG=ru|en`.
+
+При запуске одной командой параметры передаются после `-s --`: `… | bash -s -- --resolution off`.
 
 ```bash
 ./install.sh --game-dir "/run/media/deck/SD/steamapps/common/Disney Epic Mickey 2" --resolution off
@@ -118,6 +143,7 @@ install.bat -GameDir "D:\SteamLibrary\steamapps\common\Disney Epic Mickey 2" -No
 | `-Restore` | Вернуть оригинальные файлы |
 | `-GameDir ПАПКА` | Указать папку игры вручную |
 | `-NonInteractive` | Ничего не спрашивать |
+| `-Force` | Ставить, даже если `DEM2.exe` не совпадает с известной Steam-версией |
 | `-Lang ru` / `-Lang en` | Язык сообщений |
 
 </details>
@@ -181,6 +207,7 @@ python3 patcher.py --in-place      # пропатчить свой DEM2.exe, б�
 | Проблема | Что делать |
 |---|---|
 | «Игра не найдена» | Укажите папку: `install.sh --game-dir "…"` или выберите её в открывшемся окне (Windows) |
+| «`DEM2.exe` не совпадает с известной Steam-версией» | Файл уже изменён другим модом. В Steam: Свойства → Установленные файлы → Проверить целостность файлов, затем повторите установку |
 | «Игра запущена» | Закройте игру (на Steam Deck — и в игровом режиме), затем повторите |
 | «Папка настроек игры в Proton ещё не создана» | Запустите игру один раз, закройте и снова запустите `install.sh` |
 | Windows SmartScreen блокирует `install.bat` | «Подробнее» → «Выполнить в любом случае» |

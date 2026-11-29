@@ -14,7 +14,9 @@ INSTALL = ROOT / "steamdeck/install.sh"
 RESTORE = ROOT / "steamdeck/restore.sh"
 
 
-def run(script: Path, steam: dict[str, Path], *args: str, deck: bool = False, lang: str = "en") -> subprocess.CompletedProcess:
+def run(script: Path, steam: dict[str, Path], *args: str, deck: bool = False, lang: str = "en",
+        force: bool = True, piped: bool = False, payload_url: str | None = None) -> subprocess.CompletedProcess:
+    """Run a script; piped=True feeds it to bash on stdin from an empty folder, like curl | bash."""
     dmi = steam["home"].parent / "dmi"
     dmi.mkdir(exist_ok=True)
     (dmi / "board_vendor").write_text("Valve\n" if deck else "LENOVO\n")
@@ -24,7 +26,15 @@ def run(script: Path, steam: dict[str, Path], *args: str, deck: bool = False, la
         "EM2_LANG": lang,
         "EM2_DMI_DIR": str(dmi),
         "EM2_NONINTERACTIVE": "1",
+        # the fake game's DEM2.exe is not the real Steam build
+        "EM2_FORCE": "1" if force else "0",
+        "EM2_PAYLOAD_URL": payload_url or (ROOT / "release/DEM2.exe").as_uri(),
     }
+    if piped:
+        cwd = steam["home"].parent / "cwd"
+        cwd.mkdir(exist_ok=True)
+        return subprocess.run(["bash", "-s", "--", *args], env=env, capture_output=True, text=True,
+                              input=script.read_text(), cwd=cwd)
     return subprocess.run(["bash", str(script), *args], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
 
 
@@ -136,3 +146,46 @@ def test_appsettings_crlf_is_kept_when_keys_are_added(steam):
     raw = ini.read_bytes()
     assert b"\n" not in raw.replace(b"\r\n", b""), raw
     assert raw.startswith(b"[Renderer]\r\n") and b"WindowWidth=1280\r\n" in raw and b"[Launcher]\r\nLanguage=1\r\n" in raw
+
+
+def test_unknown_steam_build_is_refused_without_force(steam):
+    result = run(INSTALL, steam, force=False)
+    assert result.returncode == 1
+    assert "--force" in result.stderr
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+    assert not (steam["game"] / "DEM2.exe.bak").exists()
+
+
+def test_one_liner_downloads_payload(steam):
+    """curl ... | bash: no archive next to the script, DEM2.exe is downloaded and verified."""
+    result = run(INSTALL, steam, piped=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert patcher.is_patched(steam["game"] / "DEM2.exe")
+    assert "Downloading DEM2.exe" in result.stdout
+    assert "| bash -s -- --restore" in result.stdout
+    assert not list((steam["home"].parent / "cwd").iterdir())
+
+    restore = run(INSTALL, steam, "--restore", piped=True)
+    assert restore.returncode == 0, restore.stderr
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+
+
+def test_one_liner_failed_download_changes_nothing(steam, tmp_path):
+    result = run(INSTALL, steam, piped=True, payload_url=(tmp_path / "missing.exe").as_uri())
+    assert result.returncode == 1
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+    assert not (steam["game"] / "DEM2.exe.bak").exists()
+
+
+def test_one_liner_damaged_download_changes_nothing(steam, tmp_path):
+    bad = tmp_path / "bad.exe"
+    bad.write_bytes(b"MZ not the real thing")
+    result = run(INSTALL, steam, piped=True, payload_url=bad.as_uri())
+    assert result.returncode == 1
+    assert "checksum" in result.stderr
+    assert (steam["game"] / "DEM2.exe").read_bytes() == ORIGINAL_EXE
+
+
+def test_help_works_when_piped(steam):
+    result = run(INSTALL, steam, "--help", piped=True)
+    assert result.returncode == 0 and "--restore" in result.stdout

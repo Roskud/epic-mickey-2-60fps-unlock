@@ -41,19 +41,41 @@ Every version and the checksums (`SHA256SUMS.txt`) are on the [releases page](ht
 
 The installer finds the game in every Steam library, on any drive (it reads the registry and `libraryfolders.vdf`). If the game is in `Program Files`, Windows asks for administrator rights. If the game is not found, a folder picker opens.
 
-### Steam Deck
+### Steam Deck — one command
 
-1. Switch to **Desktop Mode**: Steam button → Power → Switch to Desktop.
-2. Download and extract [EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip).
-3. Double-click **"Установить (Install)"**, or run `./install.sh` in Konsole.
-4. Go back to Gaming Mode and play.
+Switch to **Desktop Mode** (Steam button → Power → Switch to Desktop), open **Konsole** and run:
 
-The installer finds the game on internal storage, on microSD cards and in Flatpak Steam. On Steam Deck it also sets the game to the native **1280×800**, so there are no black bars.
+```bash
+curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash
+```
 
-<img src="assets/install-steamdeck.png" alt="Installing on Steam Deck: the game found on microSD" width="920"/>
+Go back to Gaming Mode and play. No `sudo` password and nothing to download by hand.
+
+What the command does:
+- finds the game on internal storage, on microSD cards and in Flatpak Steam;
+- checks that `DEM2.exe` is the exact Steam build the mod is made for;
+- downloads the 60 FPS `DEM2.exe` (17 MB) and verifies its SHA-256 checksum;
+- makes backups and installs the mod;
+- on Steam Deck, sets the game to the native **1280×800**, so there are no black bars.
+
+Back to 30 FPS: the same command with `--restore`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore
+```
+
+<details>
+<summary>Without the command: install from the archive</summary>
+
+1. Download and extract [EpicMickey2_60FPS_SteamDeck.zip](https://github.com/Roskud/epic-mickey-2-60fps-unlock/releases/latest/download/EpicMickey2_60FPS_SteamDeck.zip).
+2. Double-click **"Установить (Install)"**, or run `./install.sh` in Konsole.
+
+</details>
+
+<img src="assets/install-steamdeck.png" alt="One-command install on Steam Deck: the game found on microSD" width="920"/>
 
 > [!NOTE]
-> The image is rendered from HTML in `docs/mockup` (`node scripts/render_assets.js`). The text in it is real `install.sh` output (Russian system language).
+> The image is rendered from HTML in `docs/mockup` (`node scripts/render_assets.js`). The text in it is real installer output (Russian system language).
 
 ---
 
@@ -63,7 +85,7 @@ The installer finds the game on internal storage, on microSD cards and in Flatpa
 - **Oswald toss fixed.** At 60 FPS Oswald throws Mickey lower, and in Episode 2 some ledges become unreachable. `Height=7.5` in `[DefaultAbilities_Toss]` restores the height the game needs.
 - **Steam works as usual**: overlay (`Shift+Tab`), "In-Game" status, achievements and playtime.
 - **Backups.** `DEM2.exe.bak` and `ConfigFiles.ini.bak` are saved before any change. Running the installer again does not overwrite them; if Steam updates or repairs `DEM2.exe`, the backup is refreshed.
-- **File checks**: the SHA-256 checksum of the ready-made `DEM2.exe` is verified before installing, and `ConfigFiles.ini` is checked after writing.
+- **File checks**: the mod goes only over the known Steam `DEM2.exe` (SHA-256 `aeb0f417…`). The ready-made `DEM2.exe` is checked before installing, and `ConfigFiles.ini` after writing.
 - **Careful config edits**: only the needed lines change. The file keeps its line endings, and an existing `[DefaultAbilities_Toss]` section is fixed, not duplicated.
 - **Safe by default**: the installer refuses to touch files while the game is running. On failure it exits with a clear message and a non-zero code.
 - **Russian and English** messages, picked from the system language.
@@ -73,7 +95,7 @@ The installer finds the game on internal storage, on microSD cards and in Flatpa
 ## Uninstall (back to 30 FPS)
 
 - **Windows**: `restore.bat`.
-- **Steam Deck / Linux**: the "Удалить (Restore)" launcher, or `./restore.sh`. If the installer created `AppSettings.ini`, restore removes it; if the file existed before, the old version comes back.
+- **Steam Deck / Linux**: `curl -fsSL https://raw.githubusercontent.com/Roskud/epic-mickey-2-60fps-unlock/main/steamdeck/install.sh | bash -s -- --restore`, the "Удалить (Restore)" launcher, or `./restore.sh`. If the installer created `AppSettings.ini`, restore removes it; if the file existed before, the old version comes back.
 
 The original files come back from the backups. Without backups, use Steam: Properties → Installed Files → **Verify integrity of game files**.
 
@@ -93,8 +115,11 @@ The original files come back from the backups. Without backups, use Steam: Prope
 | `--resolution 1920x1080` | Set your own resolution (on any device) |
 | `--resolution off` | Leave the resolution alone |
 | `--yes` | Never ask questions (for scripts) |
+| `--force` | Install even if `DEM2.exe` is not the known Steam build |
 
-The same settings can be given as `EM2_GAME_DIR`, `EM2_RESOLUTION`, `EM2_NONINTERACTIVE=1`, `EM2_LANG=ru|en`.
+The same settings can be given as `EM2_GAME_DIR`, `EM2_RESOLUTION`, `EM2_NONINTERACTIVE=1`, `EM2_FORCE=1`, `EM2_LANG=ru|en`.
+
+With the one-line install, pass options after `-s --`: `… | bash -s -- --resolution off`.
 
 ```bash
 ./install.sh --game-dir "/run/media/deck/SD/steamapps/common/Disney Epic Mickey 2" --resolution off
@@ -118,6 +143,7 @@ install.bat -GameDir "D:\SteamLibrary\steamapps\common\Disney Epic Mickey 2" -No
 | `-Restore` | Put the original files back |
 | `-GameDir DIR` | Use this game folder |
 | `-NonInteractive` | Never ask questions |
+| `-Force` | Install even if `DEM2.exe` is not the known Steam build |
 | `-Lang ru` / `-Lang en` | Message language |
 
 </details>
@@ -181,6 +207,7 @@ It sits between `-30.0` and `-90.0`. `patcher.py` uses these three numbers to fi
 | Problem | What to do |
 |---|---|
 | "The game was not found" | Pass the folder: `install.sh --game-dir "…"`, or pick it in the folder dialog (Windows) |
+| "`DEM2.exe` is not the known Steam build" | Another mod changed it. In Steam: Properties → Installed Files → Verify integrity of game files, then install again |
 | "The game is running" | Close the game (on Steam Deck, in Gaming Mode too) and try again |
 | "The game's Proton settings folder does not exist yet" | Launch the game once, close it and run `install.sh` again |
 | Windows SmartScreen blocks `install.bat` | "More info" → "Run anyway" |

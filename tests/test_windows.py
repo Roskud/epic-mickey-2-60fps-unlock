@@ -73,9 +73,11 @@ def test_unknown_steam_build_is_refused_without_force(shell, steam):
 
 
 def env_for(steam, **extra) -> dict:
-    return dict(os.environ, EM2_LANG="en", EM2_FORCE="1", EM2_NONINTERACTIVE="1",
-                EM2_GAME_DIR=str(steam["game"]), EM2_BASE_URL=str(ROOT / "windows"),
-                EM2_PAYLOAD_URL=str(ROOT / "release/DEM2.exe"), **extra)
+    env = dict(os.environ, EM2_LANG="en", EM2_FORCE="1", EM2_NONINTERACTIVE="1",
+               EM2_GAME_DIR=str(steam["game"]), EM2_BASE_URL=str(ROOT / "windows"),
+               EM2_PAYLOAD_URL=str(ROOT / "release/DEM2.exe"))
+    env.update(extra)
+    return env
 
 
 def run_command(shell: str, command: str, env: dict) -> subprocess.CompletedProcess:
